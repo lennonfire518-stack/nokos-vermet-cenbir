@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>KING NOKOS Admin</title>
+<style>
+  :root{--bg:#07080f;--panel:#14161f;--panel2:#1a1d29;--line:#2a2e3d;--blue:#1d6fe8;--blue-d:#0f4bb5;--lilac:#8d94a8;--sky:#6fb0ff;--text:#f2f4fa;--ok:#4ee59a;--bad:#ff7a95;--warn:#ffd60a;color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  body{background:radial-gradient(520px 420px at 0% 0%,rgba(88,52,190,.3),transparent 70%),radial-gradient(560px 460px at 100% 100%,rgba(12,128,150,.25),transparent 70%),#07080f;background-attachment:fixed}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input,textarea{font:inherit;color:#fff}
+  [hidden]{display:none!important}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+
+  .btn{background:var(--blue);color:#fff;font-weight:900;border-radius:14px;padding:11px 18px;box-shadow:0 4px 0 var(--blue-d)}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--blue-d)}
+  .btn:disabled{opacity:.55;pointer-events:none}
+  .btn.sm{padding:8px 13px;font-size:14px;border-radius:12px}
+  .btn.ghost{background:#262b3d;box-shadow:0 4px 0 #1a1d29;color:#c9d6f5}
+  .btn.danger{background:rgba(255,77,94,.16);color:#ff8a96;box-shadow:none}
+  .btn.ok{background:#17a55c;box-shadow:0 4px 0 #0e7a43}
+
+  /* login */
+  .login{min-height:100%;display:grid;place-items:center;padding:20px}
+  .login-card{width:100%;max-width:380px;background:rgba(20,22,31,.85);border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:26px 22px;backdrop-filter:blur(12px)}
+  .login-card h1{font-size:26px;font-weight:900;letter-spacing:1px}
+  .login-card p{color:var(--lilac);font-weight:600;margin:6px 0 16px}
+  .fld{display:block;margin-top:12px}
+  .fld span{display:block;color:var(--lilac);font-weight:700;font-size:13.5px;margin:0 4px 6px}
+  .fld input{width:100%;height:50px;border-radius:15px;background:var(--panel);border:2px solid var(--line);padding:0 14px;font-weight:700;font-size:16px;outline:none}
+  .fld input:focus{border-color:var(--sky)}
+  .err{min-height:20px;color:#ff8aa1;font-weight:700;font-size:13.5px;margin:10px 4px 0}
+  .login-card .btn{width:100%;height:50px;font-size:16px;margin-top:6px}
+
+  /* app */
+  #app{height:100%;display:flex;flex-direction:column}
+  .top{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(11,13,22,.85);backdrop-filter:blur(10px);flex-wrap:wrap}
+  .top h1{font-size:17px;font-weight:900;letter-spacing:1px;margin-right:auto}
+  .top h1 small{display:block;color:var(--lilac);font-size:11.5px;letter-spacing:0;font-weight:700}
+  .stat{background:var(--panel);border-radius:12px;padding:6px 11px;font-size:12px;color:var(--lilac);font-weight:700;line-height:1.25;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .stat b{display:block;color:#fff;font-size:15px;font-weight:900}
+  .top a{color:var(--sky);font-weight:800;font-size:14px;text-decoration:none}
+  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
+  .side{display:flex;flex-direction:column;min-height:0;border-right:1px solid rgba(255,255,255,.08)}
+  .pane{display:none;flex-direction:column;min-height:0;min-width:0}
+  body.chat-open .side{display:none}
+  body.chat-open .pane{display:flex}
+  @media(min-width:860px){
+    main{grid-template-columns:360px minmax(0,1fr)}
+    body.chat-open .side{display:flex}
+    .pane{display:flex}
+    .back{display:none!important}
+  }
+  .tabs{display:flex;gap:6px;padding:10px 10px 6px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;padding:9px 14px;border-radius:14px;background:var(--panel);color:var(--lilac);font-weight:800;font-size:14px}
+  .tab.on{background:var(--blue);color:#fff;box-shadow:0 3px 0 var(--blue-d)}
+  .tab i{font-style:normal;background:#ff4d5e;color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;margin-left:5px}
+  .list{flex:1;overflow-y:auto;padding:6px 10px 14px;display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;gap:11px;align-items:center;background:var(--panel);border-radius:18px;padding:11px 12px;text-align:left;width:100%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+  .item.on{box-shadow:inset 0 0 0 2px var(--sky);background:#1a2236}
+  .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,#7b6cff,#38b0ff)}
+  .im{flex:1;min-width:0}
+  .im b{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:900}
+  .im b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .im b em{font-style:normal;color:var(--lilac);font-size:12px;font-weight:700;flex:none}
+  .im small{display:block;color:var(--lilac);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .im .meta{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+  .chip{background:#262b3d;border-radius:9px;padding:2px 8px;font-size:12px;font-weight:800;color:#c9d6f5}
+  .chip.g{background:#10301f;color:var(--ok)} .chip.y{background:#3a300c;color:var(--warn)}
+  .dotu{flex:none;width:11px;height:11px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 0 3px rgba(255,77,94,.25)}
+  .empty{color:var(--lilac);font-weight:700;text-align:center;padding:36px 16px}
+  .search{padding:4px 10px 6px}
+  .search input{width:100%;height:46px;border-radius:14px;background:var(--panel);border:2px solid var(--line);padding:0 14px;font-weight:700;outline:none}
+  .search input:focus{border-color:var(--sky)}
+
+  /* panel chat */
+  .ph{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
+  .back{color:var(--sky);font-weight:900;font-size:22px;padding:2px 8px}
+  .ph .who{flex:1;min-width:140px}
+  .ph .who b{display:block;font-size:16px;font-weight:900}
+  .ph .who small{color:var(--lilac);font-weight:600;font-size:12.5px;word-break:break-all}
+  .ph .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .msgs{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 12px;display:flex;flex-direction:column;gap:9px}
+  .m{max-width:84%;padding:10px 13px;border-radius:18px;font-weight:600;font-size:15px;line-height:1.45;white-space:pre-line;word-break:break-word;overflow-wrap:anywhere;min-width:0;box-sizing:border-box}
+  .m.user{align-self:flex-start;background:var(--panel);border-bottom-left-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .m.admin{align-self:flex-end;background:var(--blue);border-bottom-right-radius:5px}
+  .m.system{align-self:center;max-width:94%;text-align:center;background:rgba(255,255,255,.06);color:var(--lilac);font-size:13px;border-radius:13px}
+  .m img{display:block;max-width:min(260px,100%);border-radius:12px;margin-bottom:6px;cursor:zoom-in;background:#fff}
+  .m small{display:block;margin-top:3px;font-size:11px;opacity:.6;text-align:right;white-space:nowrap}
+  .quick{display:flex;gap:7px;padding:8px 10px 0;overflow-x:auto;scrollbar-width:none}
+  .quick::-webkit-scrollbar{display:none}
+  .quick button{flex:none;background:#1a2236;border:1px solid rgba(111,176,255,.35);color:#9cc4ff;border-radius:14px;padding:7px 12px;font-weight:800;font-size:13px}
+  .bar{display:flex;gap:9px;padding:10px;align-items:center}
+  .bar input{flex:1;min-width:0;height:48px;border-radius:16px;background:var(--panel);border:2px solid var(--line);padding:0 14px;font-weight:600;font-size:15px;outline:none}
+  .bar input:focus{border-color:var(--sky)}
+  .closed{margin:10px;padding:12px 14px;border-radius:16px;background:var(--panel);color:var(--lilac);font-weight:700;text-align:center}
+  .placeholder{flex:1;display:grid;place-items:center;color:var(--lilac);font-weight:700;padding:30px;text-align:center}
+
+  /* modal */
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(3,5,12,.72);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px}
+  .modal.show{display:flex}
+  .box{width:100%;max-width:400px;background:var(--panel2);border-radius:24px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.1);max-height:92vh;overflow-y:auto}
+  .box h2{font-size:20px;font-weight:900}
+  .box .sub{color:var(--lilac);font-weight:700;margin:4px 0 4px;font-size:14px}
+  .amts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .amts button{background:var(--panel);border-radius:13px;padding:10px 2px;font-weight:900;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .amts button:active{transform:scale(.96)}
+  .box .row{display:flex;gap:10px;margin-top:14px}
+  .box .row .btn{flex:1}
+  .sumline{margin-top:12px;padding:11px 13px;border-radius:14px;background:#1a2a4a;color:#9cc4ff;font-weight:800;font-size:14px;line-height:1.4}
+
+  .toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-150%);z-index:100;max-width:min(92vw,420px);padding:11px 16px;border-radius:16px;background:rgba(20,22,34,.96);border:1px solid rgba(255,255,255,.12);font-weight:800;font-size:14px;transition:transform .4s cubic-bezier(.2,1.3,.4,1);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .toast.show{transform:translate(-50%,0)}
+  .toast.ok{border-color:rgba(78,229,154,.5)} .toast.bad{border-color:rgba(255,122,149,.6)} .toast.new{border-color:rgba(111,176,255,.6)}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ADMIN ===== -->
+<div class="login" id="login">
+  <div class="login-card">
+    <h1>KING NOKOS</h1>
+    <p>Panel admin. Masuk dengan akun admin.</p>
+    <label class="fld"><span>Email</span><input id="aEmail" type="email" autocomplete="username" placeholder="admin@email.com"></label>
+    <label class="fld"><span>Kata sandi</span><input id="aPass" type="password" autocomplete="current-password" placeholder="Kata sandi"></label>
+    <div class="err" id="aErr" role="alert"></div>
+    <button class="btn" id="aBtn">Masuk</button>
+  </div>
+</div>
+
+<!-- ===== PANEL ===== -->
+<div id="app" hidden>
+  <header class="top">
+    <h1>KING NOKOS<small id="meLine">Admin</small></h1>
+    <div class="stat">Tiket terbuka<b id="stOpen">0</b></div>
+    <div class="stat">Deposit hari ini<b id="stToday">Rp 0</b></div>
+    <a href="index.html">Aplikasi</a>
+    <button class="btn sm ghost" id="outBtn">Keluar</button>
+  </header>
+  <main>
+    <aside class="side">
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-t="wait">Menunggu<i id="cWait" hidden>0</i></button>
+        <button class="tab" data-t="open">Terbuka</button>
+        <button class="tab" data-t="closed">Ditutup</button>
+        <button class="tab" data-t="users">Cari user</button>
+      </div>
+      <div class="search" id="searchBox" hidden><input id="q" placeholder="Cari nama atau email..." autocomplete="off"></div>
+      <div class="list" id="list"></div>
+    </aside>
+    <section class="pane" id="pane"></section>
+  </main>
+</div>
+
+<!-- ===== MODAL TAMBAH SALDO ===== -->
+<div class="modal" id="modal">
+  <div class="box">
+    <h2>Tambah saldo</h2>
+    <p class="sub" id="mWho"></p>
+    <label class="fld"><span>Nominal (Rp)</span><input id="mAmt" inputmode="numeric" placeholder="50000" autocomplete="off"></label>
+    <div class="amts" id="mQuick"></div>
+    <label class="fld"><span>Catatan (opsional)</span><input id="mNote" maxlength="40" placeholder="mis. QRIS, nomor ref" autocomplete="off"></label>
+    <div class="sumline" id="mSum" hidden></div>
+    <div class="err" id="mErr" role="alert"></div>
+    <div class="row"><button class="btn ghost" id="mCancel">Batal</button><button class="btn ok" id="mGo">Tambah saldo</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const KN=window.KN||{};
+const $=id=>document.getElementById(id);
+const sb=(window.supabase&&KN.SUPABASE_URL)?window.supabase.createClient(KN.SUPABASE_URL,KN.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+const rp=n=>"Rp "+Number(n||0).toLocaleString("id-ID");
+const hhmm=d=>String(d.getHours()).padStart(2,"0")+"."+String(d.getMinutes()).padStart(2,"0");
+const errMsg=e=>String((e&&e.message)||e||"Terjadi kesalahan");
+const uuid=()=>{
+  if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+  const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=(b[6]&15)|64; b[8]=(b[8]&63)|128;
+  const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+  return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+};
+const S={me:null,tab:"wait",open:[],closed:[],users:[],cur:null,msgs:[],ids:new Set(),lastId:0,msgTicket:null,seen:null,urls:{},busy:false};
+
+/* ---------- toast + suara ---------- */
+let tt;
+function toast(msg,type){
+  const t=$("toast"); t.textContent=msg; t.className="toast "+(type||"");
+  void t.offsetWidth; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),3200);
+}
+let AC=null;
+function beep(){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume();
+    [880,1175].forEach((f,i)=>{ const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+i*.12;
+      o.frequency.value=f; g.gain.setValueAtTime(.0001,s); g.gain.exponentialRampToValueAtTime(.18,s+.02); g.gain.exponentialRampToValueAtTime(.0001,s+.25);
+      o.connect(g); g.connect(AC.destination); o.start(s); o.stop(s+.3); });
+  }catch(e){}
+}
+window.addEventListener("pointerdown",()=>{ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(e){} },{once:true});
+
+/* ---------- panggilan API (aksi yang mengubah data) ---------- */
+async function api(body){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) throw new Error("Sesi habis, silakan masuk lagi.");
+  const r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||("Error "+r.status));
+  return j;
+}
+
+/* ---------- login ---------- */
+async function showApp(profile){
+  S.me=profile;
+  $("meLine").textContent="Admin · "+profile.name;
+  $("login").hidden=true; $("app").hidden=false;
+  startLive(); await refreshAll(true);
+}
+async function adminLogin(){
+  const email=$("aEmail").value.trim().toLowerCase(), pass=$("aPass").value; $("aErr").textContent="";
+  if(!sb||/ISI-/.test(KN.SUPABASE_URL||"")){ $("aErr").textContent="Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js dulu."; return; }
+  if(!email||!pass){ $("aErr").textContent="Email dan kata sandi wajib diisi."; return; }
+  $("aBtn").disabled=true;
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error){ $("aErr").textContent="Email atau kata sandi salah."; return; }
+    const p=await myProfile(data.user.id);
+    if(!p||!p.is_admin){ await sb.auth.signOut(); $("aErr").textContent="Akun ini bukan admin."; return; }
+    await showApp(p);
+  }catch(e){ $("aErr").textContent="Tidak bisa terhubung ke server."; }
+  finally{ $("aBtn").disabled=false; }
+}
+async function myProfile(uid){
+  const {data}=await sb.from("kn_profiles").select("id,name,email,is_admin").eq("id",uid).maybeSingle();
+  return data;
+}
+$("aBtn").onclick=adminLogin;
+["aEmail","aPass"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter") adminLogin(); }));
+$("outBtn").onclick=async()=>{ stopLive(); await sb.auth.signOut(); location.reload(); };
+
+/* ---------- daftar tiket ---------- */
+const TSEL="*, user:kn_profiles(name,email,saldo)";
+async function loadTickets(){
+  const {data:o}=await sb.from("kn_tickets").select(TSEL).eq("status","open").order("last_message_at",{ascending:false}).limit(100);
+  S.open=o||[];
+  if(S.tab==="closed"){
+    const {data:c}=await sb.from("kn_tickets").select(TSEL).eq("status","closed").order("last_message_at",{ascending:false}).limit(50);
+    S.closed=c||[];
+  }
+  notifyNew();
+  if(S.cur){
+    let f=[...S.open,...S.closed].find(t=>t.id===S.cur.id);
+    if(!f){ const {data}=await sb.from("kn_tickets").select(TSEL).eq("id",S.cur.id).maybeSingle(); f=data; }
+    if(f){ const changed=f.status!==S.cur.status; S.cur=f; if(changed){ paintPane(); await syncMsgs(); } }
+  }
+  paintStats(); if(S.tab!=="users") paintList(); paintHead();
+}
+/* bunyi + toast kalau ada pesan user baru (dari realtime maupun poll) */
+function notifyNew(){
+  const now={}; S.open.forEach(t=>{ if(t.unread_admin) now[t.id]=t.last_message_at; });
+  if(S.seen){
+    for(const id in now){
+      if(S.seen[id]!==now[id]){
+        const t=S.open.find(x=>String(x.id)===id);
+        if(!(S.cur&&S.cur.id===t.id&&document.visibilityState==="visible")){ beep(); toast("Pesan baru dari "+((t.user&&t.user.name)||"user"),"new"); }
+      }
+    }
+  }
+  S.seen=now;
+  const n=Object.keys(now).length; document.title=(n?"("+n+") ":"")+"KING NOKOS Admin";
+}
+async function loadToday(){
+  const d=new Date(); d.setHours(0,0,0,0);
+  const {data}=await sb.from("kn_transactions").select("amount").eq("type","masuk").like("title","Deposit via CS%").gte("created_at",d.toISOString()).limit(2000);
+  const sum=(data||[]).reduce((a,r)=>a+Number(r.amount),0);
+  $("stToday").textContent=rp(sum);
+}
+function paintStats(){
+  $("stOpen").textContent=S.open.length;
+  const w=S.open.filter(t=>t.unread_admin).length;
+  $("cWait").textContent=w; $("cWait").hidden=!w;
+}
+function ago(iso){
+  const s=Math.max(0,(Date.now()-Date.parse(iso))/1000);
+  if(s<60) return "baru saja"; if(s<3600) return Math.floor(s/60)+" mnt"; if(s<86400) return Math.floor(s/3600)+" jam";
+  return Math.floor(s/86400)+" hari";
+}
+const el=(tag,cls,txt)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+function paintList(){
+  const box=$("list"); box.innerHTML="";
+  let l=S.tab==="closed"?S.closed:S.open;
+  if(S.tab==="wait") l=l.filter(t=>t.unread_admin);
+  if(!l.length){ box.appendChild(el("div","empty",S.tab==="wait"?"Tidak ada chat yang menunggu balasan.":S.tab==="open"?"Belum ada tiket terbuka.":"Belum ada tiket ditutup.")); return; }
+  l.forEach(t=>{
+    const b=el("button","item"+(S.cur&&S.cur.id===t.id?" on":"")); b.dataset.id=t.id;
+    const name=(t.user&&t.user.name)||"User";
+    b.appendChild(el("div","av",name[0].toUpperCase()));
+    const im=el("div","im");
+    const top=el("b"); top.appendChild(el("span",null,name)); top.appendChild(el("em",null,ago(t.last_message_at))); im.appendChild(top);
+    im.appendChild(el("small",null,t.last_message||"-"));
+    const meta=el("div","meta");
+    if(t.amount_req>0) meta.appendChild(el("span","chip y","Minta "+rp(t.amount_req)));
+    if(t.credited>0) meta.appendChild(el("span","chip g","Masuk "+rp(t.credited)));
+    meta.appendChild(el("span","chip","#"+t.id));
+    im.appendChild(meta); b.appendChild(im);
+    if(t.unread_admin&&t.status==="open") b.appendChild(el("span","dotu"));
+    b.onclick=()=>openTicket(t.id);
+    box.appendChild(b);
+  });
+}
+
+/* ---------- cari user ---------- */
+let qT=0;
+$("q").addEventListener("input",()=>{ clearTimeout(qT); qT=setTimeout(searchUsers,300); });
+async function searchUsers(){
+  const q=$("q").value.trim().replace(/[,()%*\\]/g,"");
+  const box=$("list"); box.innerHTML="";
+  let rq=sb.from("kn_profiles").select("id,name,email,saldo,created_at").order("created_at",{ascending:false}).limit(25);
+  if(q) rq=rq.or("email.ilike.%"+q+"%,name.ilike.%"+q+"%");
+  const {data,error}=await rq;
+  if(error){ box.appendChild(el("div","empty","Gagal mencari: "+errMsg(error))); return; }
+  S.users=data||[];
+  if(!S.users.length){ box.appendChild(el("div","empty","User tidak ditemukan.")); return; }
+  S.users.forEach(u=>{
+    const b=el("div","item");
+    b.appendChild(el("div","av",(u.name||"U")[0].toUpperCase()));
+    const im=el("div","im"); const top=el("b"); top.appendChild(el("span",null,u.name)); top.appendChild(el("em",null,rp(u.saldo))); im.appendChild(top);
+    im.appendChild(el("small",null,u.email||"-")); b.appendChild(im);
+    const add=el("button","btn sm","+ Saldo"); add.onclick=()=>openCredit({user:u.id,name:u.name,email:u.email,saldo:u.saldo});
+    b.appendChild(add); box.appendChild(b);
+  });
+}
+$("tabs").addEventListener("click",async e=>{
+  const b=e.target.closest(".tab"); if(!b) return;
+  S.tab=b.dataset.t;
+  document.querySelectorAll("#tabs .tab").forEach(x=>x.classList.toggle("on",x===b));
+  $("searchBox").hidden=S.tab!=="users";
+  if(S.tab==="users"){ searchUsers(); } else { await loadTickets(); }
+});
+
+/* ---------- panel chat ---------- */
+function paintHead(){ if(S.cur) paintPane(true); }
+function paintPane(headOnly){
+  const pane=$("pane");
+  if(!S.cur){ document.body.classList.remove("chat-open"); pane.innerHTML=""; pane.appendChild(el("div","placeholder","Pilih tiket di sebelah kiri untuk membalas chat dan menambah saldo.")); return; }
+  const t=S.cur, u=t.user||{}, open=t.status==="open";
+  if(headOnly&&$("msgs")){
+    $("phName").textContent=u.name||"User"; $("phSub").textContent=(u.email||"")+" · Saldo "+rp(u.saldo)+" · Tiket #"+t.id+(t.amount_req>0?" · Minta "+rp(t.amount_req):"");
+    return;
+  }
+  pane.innerHTML="";
+  const ph=el("div","ph");
+  const back=el("button","back","‹"); back.onclick=()=>{ S.cur=null; paintPane(); paintList(); };
+  const who=el("div","who"); const nm=el("b",null,u.name||"User"); nm.id="phName"; const sub=el("small",null,(u.email||"")+" · Saldo "+rp(u.saldo)+" · Tiket #"+t.id+(t.amount_req>0?" · Minta "+rp(t.amount_req):"")); sub.id="phSub";
+  who.append(nm,sub);
+  const acts=el("div","acts");
+  if(open){
+    const add=el("button","btn sm ok","Tambah saldo"); add.onclick=()=>openCredit({ticket:t.id,user:t.user_id,name:u.name,email:u.email,saldo:u.saldo,prefill:t.amount_req});
+    const cl=el("button","btn sm danger","Tutup tiket"); cl.onclick=closeTicket;
+    acts.append(add,cl);
+  }
+  ph.append(back,who,acts); pane.appendChild(ph);
+  const ms=el("div","msgs"); ms.id="msgs"; pane.appendChild(ms);
+  if(open){
+    const q=el("div","quick");
+    ["Silakan scan QRIS di atas lalu kirim foto bukti transfer ya.","Pembayaran sedang kami cek, mohon tunggu sebentar.","Deposit sudah masuk ke saldo kamu. Terima kasih!","Nominal transfer belum sesuai, mohon dicek lagi ya."].forEach(txt=>{
+      const b=el("button",null,txt.length>34?txt.slice(0,32)+"…":txt); b.onclick=()=>{ $("rIn").value=txt; $("rIn").focus(); }; q.appendChild(b); });
+    pane.appendChild(q);
+    const bar=el("div","bar");
+    const inp=el("input"); inp.id="rIn"; inp.maxLength=500; inp.placeholder="Tulis balasan..."; inp.autocomplete="off";
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); sendReply(); } });
+    const send=el("button","btn","Kirim"); send.onclick=sendReply;
+    bar.append(inp,send); pane.appendChild(bar);
+  }else{
+    pane.appendChild(el("div","closed","Tiket ini sudah ditutup."));
+  }
+  document.body.classList.add("chat-open");
+  S.msgs.forEach(paintMsg);
+}
+async function signedUrl(path){
+  const c=S.urls[path]; if(c&&c.exp>Date.now()) return c.url;
+  const {data,error}=await sb.storage.from("deposit-proofs").createSignedUrl(path,3600);
+  if(error||!data) return null;
+  S.urls[path]={url:data.signedUrl,exp:Date.now()+3300*1000}; return data.signedUrl;
+}
+function paintMsg(m){
+  const box=$("msgs"); if(!box) return;
+  const d=el("div","m "+m.sender);
+  if(m.image_path){
+    const im=el("img"); im.alt="Bukti transfer"; im.onclick=()=>{ if(im.src) window.open(im.src,"_blank","noopener"); };
+    signedUrl(m.image_path).then(u=>{ if(u) im.src=u; else im.alt="Foto tidak bisa dimuat"; });
+    d.appendChild(im);
+  }
+  if(m.body) d.appendChild(el("span",null,m.body));
+  d.appendChild(el("small",null,hhmm(new Date(m.created_at))));
+  const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+  box.appendChild(d);
+  if(atEnd||m.sender==="admin") box.scrollTop=box.scrollHeight;
+}
+async function syncMsgs(){
+  const t=S.cur; if(!t) return;
+  if(S.msgTicket!==t.id){ S.msgs=[]; S.ids=new Set(); S.lastId=0; S.msgTicket=t.id; }
+  let q=sb.from("kn_messages").select("*").eq("ticket_id",t.id).order("id",{ascending:true});
+  if(S.lastId) q=q.gt("id",S.lastId);
+  const {data,error}=await q; if(error||!data||!S.cur||S.cur.id!==t.id) return;
+  data.forEach(m=>{ if(S.ids.has(m.id)) return; S.ids.add(m.id); S.msgs.push(m); S.lastId=Math.max(S.lastId,m.id); paintMsg(m); });
+  if(data.length){ const box=$("msgs"); if(box) box.scrollTop=box.scrollHeight; }
+}
+async function openTicket(id){
+  const t=[...S.open,...S.closed].find(x=>x.id===id); if(!t) return;
+  S.cur=t; S.msgs=[]; S.ids=new Set(); S.lastId=0; S.msgTicket=t.id;
+  paintPane(); paintList();
+  await syncMsgs();
+  const box=$("msgs"); if(box) box.scrollTop=box.scrollHeight;
+  if(t.unread_admin){ t.unread_admin=false; await sb.from("kn_tickets").update({unread_admin:false}).eq("id",id); notifyNew(); paintStats(); paintList(); }
+}
+let replyBusy=false;
+async function sendReply(){
+  const inp=$("rIn"); if(!inp||replyBusy||!S.cur) return;
+  const body=inp.value.trim(); if(!body) return;
+  replyBusy=true; inp.value="";
+  try{ await api({action:"reply",ticket_id:S.cur.id,body}); await syncMsgs(); await loadTickets(); }
+  catch(e){ inp.value=body; toast(errMsg(e),"bad"); }
+  finally{ replyBusy=false; }
+}
+async function closeTicket(){
+  if(!S.cur||!confirm("Tutup tiket #"+S.cur.id+"? User bisa membuka tiket baru setelah ini.")) return;
+  try{ await api({action:"close",ticket_id:S.cur.id}); toast("Tiket ditutup.","ok"); await syncMsgs(); await refreshAll(); }
+  catch(e){ toast(errMsg(e),"bad"); }
+}
+
+/* ---------- tambah saldo ---------- */
+const CR={ticket:null,user:null,name:"",rid:null,armed:false,busy:false};
+function openCredit(o){
+  Object.assign(CR,{ticket:o.ticket||null,user:o.user||null,name:o.name||"User",rid:uuid(),armed:false,busy:false});
+  $("mWho").textContent=(o.name||"User")+(o.email?" · "+o.email:"")+" · Saldo sekarang "+rp(o.saldo);
+  $("mAmt").value=o.prefill>0?String(o.prefill):""; $("mNote").value=""; $("mErr").textContent=""; $("mSum").hidden=true;
+  $("mGo").textContent="Tambah saldo";
+  $("mQuick").innerHTML=""; [10000,25000,50000,100000,250000,500000].forEach(v=>{ const b=el("button",null,rp(v).replace("Rp ","")); b.onclick=()=>{ $("mAmt").value=String(v); disarm(); }; $("mQuick").appendChild(b); });
+  $("modal").classList.add("show"); setTimeout(()=>$("mAmt").focus(),50);
+}
+function disarm(){ CR.armed=false; $("mSum").hidden=true; $("mGo").textContent="Tambah saldo"; $("mErr").textContent=""; }
+function closeCredit(){ if(CR.busy) return; $("modal").classList.remove("show"); }
+$("mCancel").onclick=closeCredit;
+$("modal").addEventListener("click",e=>{ if(e.target===$("modal")) closeCredit(); });
+$("mAmt").addEventListener("input",()=>{ $("mAmt").value=$("mAmt").value.replace(/\D/g,"").slice(0,8); disarm(); });
+$("mGo").onclick=async()=>{
+  if(CR.busy) return;
+  const amount=parseInt($("mAmt").value,10);
+  if(!Number.isInteger(amount)||amount<1||amount>50000000){ $("mErr").textContent="Nominal harus 1 sampai 50.000.000."; return; }
+  if(!CR.armed){   /* klik pertama: minta konfirmasi */
+    CR.armed=true; $("mSum").hidden=false;
+    $("mSum").textContent="Tambahkan "+rp(amount)+" ke saldo "+CR.name+"? Tekan sekali lagi untuk memastikan.";
+    $("mGo").textContent="Ya, tambahkan "+rp(amount); return;
+  }
+  CR.busy=true; $("mGo").disabled=true; $("mErr").textContent="";
+  try{
+    const res=await api({action:"credit",ticket_id:CR.ticket,user_id:CR.ticket?null:CR.user,amount,note:$("mNote").value.trim(),request_id:CR.rid});
+    CR.busy=false; $("modal").classList.remove("show");
+    toast(res.duplicate?"Permintaan ini sudah pernah diproses. Saldo user "+rp(res.saldo):"Saldo ditambahkan. Saldo user sekarang "+rp(res.saldo),"ok");
+    CR.rid=null;
+    await Promise.all([loadToday(),loadTickets(),S.cur?syncMsgs():null,S.tab==="users"?searchUsers():null]);
+  }catch(e){
+    CR.busy=false; $("mErr").textContent=errMsg(e)+" (aman dicoba lagi, tidak akan dobel)."; CR.armed=false; $("mGo").textContent="Tambah saldo"; $("mSum").hidden=true;
+  }finally{ $("mGo").disabled=false; }
+};
+
+/* ---------- realtime + poll cadangan ---------- */
+let ch=null, pollT=null, debT=0;
+function deb(fn){ clearTimeout(debT); debT=setTimeout(fn,300); }
+async function refreshAll(first){
+  await loadTickets(); loadToday();
+  if(first) paintPane();
+  if(S.cur) await syncMsgs();
+}
+function startLive(){
+  stopLive();
+  try{
+    ch=sb.channel("kn-admin")
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"kn_messages"},()=>deb(()=>refreshAll()))
+      .on("postgres_changes",{event:"*",schema:"public",table:"kn_tickets"},()=>deb(()=>refreshAll()))
+      .subscribe();
+  }catch(e){}
+  pollT=setInterval(()=>{ if(!document.hidden||true) refreshAll(); },7000);
+}
+function stopLive(){ clearInterval(pollT); if(ch){ try{ sb.removeChannel(ch); }catch(e){} ch=null; } }
+
+/* ---------- mulai ---------- */
+(async function boot(){
+  if(!sb||/ISI-/.test(KN.SUPABASE_URL||"")){ $("aErr").textContent="Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js dulu."; return; }
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(session){ const p=await myProfile(session.user.id); if(p&&p.is_admin){ await showApp(p); return; } }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
