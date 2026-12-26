@@ -264,7 +264,7 @@ $("shList").addEventListener("click",async e=>{
 /* ---------- dashboard WhatsApp centang biru ---------- */
 let STOK=176313;
 const PAKET=[
-  {n:"Basic",p:110000,d:["Pengajuan untuk 1 nomor","Cek kelayakan akun"]},
+  {n:"Basic",p:75000,d:["Pengajuan untuk 1 nomor","Cek kelayakan akun"]},
   {n:"Standar",p:189000,d:["Pengajuan untuk 1 nomor","Bantuan persiapan dokumen"]},
   {n:"Premium",p:273990,d:["Pengajuan untuk 1 nomor","Bantuan dokumen lengkap","Pengajuan ulang jika ditolak"]}
 ];
