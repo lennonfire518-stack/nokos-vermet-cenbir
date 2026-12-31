@@ -197,7 +197,7 @@ function renderStats(){
 renderHome();
 
 /* ---------- pilih server ---------- */
-const WA_SERVERS=[2696,5450,8120,11300,14750,17865];
+const WA_SERVERS=[2500,5000,8000,11000,14000,17000];
 let curList=[],curSvc=null;
 function openSheet(s){
   curSvc=s;
@@ -264,9 +264,9 @@ $("shList").addEventListener("click",async e=>{
 /* ---------- dashboard WhatsApp centang biru ---------- */
 let STOK=176313;
 const PAKET=[
-  {n:"Basic",p:75000,d:["Pengajuan untuk 1 nomor","Cek kelayakan akun"]},
-  {n:"Standar",p:189000,d:["Pengajuan untuk 1 nomor","Bantuan persiapan dokumen"]},
-  {n:"Premium",p:273990,d:["Pengajuan untuk 1 nomor","Bantuan dokumen lengkap","Pengajuan ulang jika ditolak"]}
+  {n:"Basic",p:50000,d:["Pengajuan untuk 1 nomor","Cek kelayakan akun"]},
+  {n:"Standar",p:75000,d:["Pengajuan untuk 1 nomor","Bantuan persiapan dokumen"]},
+  {n:"Premium",p:180000,d:["Pengajuan untuk 1 nomor","Bantuan dokumen lengkap","Pengajuan ulang jika ditolak"]}
 ];
 /* st = awalan nomor seluler yang dipakai di negara itu; harga luar negeri sengaja di atas paket Indonesia */
 const COUNTRIES=[
