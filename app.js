@@ -36,7 +36,7 @@ const lnPrice=(c,k)=>Math.round(c.base*LN_MUL[k]/50)*50;
 const LN_IC=`<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#1fc455"/><path d="M30 10a19 19 0 0 0-16 29L11 49l9.500-2.500A19 19 0 1 0 30 10z" fill="none" stroke="#fff" stroke-width="4.500" stroke-linejoin="round"/><circle cx="43" cy="43" r="15" fill="#1d6fe8" stroke="#fff" stroke-width="3"/><ellipse cx="43" cy="43" rx="6" ry="15" fill="none" stroke="#fff" stroke-width="2"/><path d="M28 43h30M31 35h24M31 51h24" stroke="#fff" stroke-width="2" fill="none"/></svg>`;
 const LN_MIN=Math.min(...LN.map(c=>lnPrice(c,0)));
 const SERVICES = [
-  {n:"WhatsApp", p:2696, c:"pesan", ic:ICONS.whatsapp, top:true},
+  {n:"WhatsApp", p:2500, c:"pesan", ic:ICONS.whatsapp, top:true},
   {n:"WhatsApp Nomor Luar", p:LN_MIN, from:true, c:"pesan", ic:LN_IC},
   {n:"Telegram", p:3150, c:"pesan", ic:ICONS.telegram},
   {n:"Google", p:3480, c:"sosial", ic:ICONS.google},
